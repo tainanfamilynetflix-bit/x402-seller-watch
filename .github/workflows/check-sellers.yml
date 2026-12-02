@@ -1,0 +1,27 @@
+name: check-sellers
+# Before an agent pays these x402 sellers, check them on Concordium (Agent Registry, badge, Agent Card hash, payTo). Pays nothing.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: x402 Doctor (mainnet, Base payout)
+        uses: jiahaoc040-ai/concordium-x402-seller-check@v1.0.0
+        with:
+          url: https://x402-doctor.fizzl.eu/api/v1/preflight
+          network: mainnet
+          pay-network: eip155:8453
+      - name: VeriFlow (testnet)
+        uses: jiahaoc040-ai/concordium-x402-seller-check@v1.0.0
+        with:
+          url: https://veriflow-yrhp.onrender.com/signal/BTC
+      - name: vet402 S3 (expected to be refused, payTo is not its agent's wallet)
+        uses: jiahaoc040-ai/concordium-x402-seller-check@v1.0.0
+        with:
+          url: https://vet402-concordium.fly.dev/s3/resource
+          fail-on-refusal: "false"
